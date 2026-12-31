@@ -96,6 +96,26 @@ st.markdown(
             margin: 0 0 0.35rem 0;
         }
 
+        /* Keep top action buttons (Refresh & Log Game) side-by-side on mobile */
+        [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.5rem !important;
+            align-items: stretch !important;
+        }
+
+        [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) > [data-testid="stColumn"] {
+            width: 100% !important;
+            min-width: 0 !important;
+            flex: unset !important;
+        }
+
+        [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) button,
+        [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) a {
+            white-space: nowrap !important;
+            border-radius: 10px !important;
+        }
+
         /* Responsive KPI card grid (6 cols desktop, 3 cols tablet, 2 cols mobile) */
         [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
             display: grid !important;
@@ -218,6 +238,16 @@ st.markdown(
             [data-baseweb="tab"] {
                 padding: 0.4rem 0.6rem !important;
                 font-size: 0.84rem !important;
+            }
+
+            [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) {
+                gap: 0.45rem !important;
+            }
+
+            [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) button,
+            [data-testid="stHorizontalBlock"]:has([data-testid="stButton"]):has([data-testid="stLinkButton"]) a {
+                font-size: 0.84rem !important;
+                padding: 0.4rem 0.5rem !important;
             }
         }
     </style>
@@ -370,6 +400,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# --- TOP QUICK ACTIONS ---
+btn_col1, btn_col2 = st.columns(2, gap="small")
+with btn_col1:
+    if st.button("🔄 Refresh Data", key="top_refresh_btn", width="stretch"):
+        st.cache_data.clear()
+        st.rerun()
+with btn_col2:
+    st.link_button("➕ Log New Game", FORM_URL, width="stretch")
+
 total_wins = int(filtered["Win_Num"].sum())
 total_losses = int(filtered["Loss_Num"].sum())
 total_draws = int(filtered["Draw_Num"].sum())
@@ -395,9 +434,9 @@ top_clock = (
 
 k1, k2, k3, k4, k5, k6 = st.columns(6, gap="small")
 k1.metric("Total Games", total_games)
-k2.metric("Total Wins", total_wins, f"{win_rate:.1f}% WR", delta_color="off")
-k3.metric("Losses / Draws", f"{total_losses} / {total_draws}")
-k4.metric("vs 25% Baseline", f"{baseline_delta:+.1f}%", delta=f"{baseline_delta:+.1f}%")
+k2.metric("Total Wins", total_wins)
+k3.metric("Win Rate", f"{win_rate:.1f}%", f"{baseline_delta:+.1f}% vs 25%")
+k4.metric("Losses / Draws", f"{total_losses} / {total_draws}")
 k5.metric("Avg. Length", avg_len_str, range_len_str, delta_color="off")
 k6.metric("Common Clock", f"Turns {top_clock}")
 
